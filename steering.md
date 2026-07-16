@@ -54,3 +54,12 @@
 - **기능 검증(macOS 26.5.2)**: 배포한 Release 앱에서 `Control-Command-V` 입력 후 Spotlight Clipboard 창(720×627)이 표시됐다. Spotlight가 열린 상태에서 재입력해도 창이 닫히지 않고 1개로 유지됐다. 단축키 삭제 시 Spotlight 창이 열리지 않았고, 앱 재시작 후 기본 archive가 keyCode 9 / modifierFlags 1310720(Control+Command)로 유지됨을 확인했다.
 - **빌드/배포**: `xcodebuild -scheme kawa -configuration Release clean build` 성공. Release 앱을 `/Applications/Kawa.app`에 배포하고 실행 및 Clipboard 단축키 smoke test 성공.
 - **기존 기능 회귀 제한**: 재서명된 Release 앱의 TCC 권한 재평가 때문에 합성 이벤트로 Left Shift+Space 및 Left Option+Left Shift 이벤트 탭 동작을 확인하지 못했다. 현재 입력소스는 테스트 후 `com.apple.keylayout.ABC`로 복원했다. 사용자 지정 입력소스 단축키는 저장된 설정이 없어 실행하지 못했다. 기존 코드 경로는 변경하지 않았다.
+
+## PR #1 리뷰 — Spotlight 시스템 단축키 하드코딩 제거
+
+- **리뷰 지적**: 사용자가 Spotlight 단축키를 변경하거나 비활성화하면 하드코딩한 `Command-Space`가 다른 동작을 실행하거나 timeout되는 문제.
+- **직접 활성화 실험**: `NSWorkspace.open(spotlight:)`와 `NSRunningApplication.activate()`는 성공을 반환했지만 Spotlight 창을 표시하지 않았다. 공개적인 직접 활성화 경로로 사용할 수 없다.
+- **수정**: `com.apple.symbolichotkeys`의 `AppleSymbolicHotKeys["64"]`에서 enabled, keyCode, modifier flags를 실행 시점에 읽어 실제 Spotlight 시스템 단축키를 전송한다. 따라서 변경된 키 조합도 그대로 따른다.
+- **실패 안내**: Spotlight 단축키가 비활성화됐거나 설정을 해석할 수 없으면 System Settings 경로를 안내하는 alert를 표시한다. 설정된 키를 보냈지만 창이 timeout 내 열리지 않은 경우에도 alert를 표시한다.
+- **검증**: 복원된 기본 설정은 keyCode 49/Command이며, Release clean build와 `Control-Command-V` → Spotlight Clipboard 창 표시를 다시 확인했다. opener 코드에 `kVK_Space` 하드코딩이 남지 않았다.
+- **주의 — 반복 금지**: disabled 상태 자동 검증을 위해 `com.apple.symbolichotkeys` 도메인 전체를 임시 import하는 시도가 중단되면서 System Settings의 Spotlight 단축키 화면에 오류가 표시됐다. 사용자가 기본값 복원으로 복구했다. 이후 설정을 다시 쓰지 않고 read-only로 확인했으며, 현재 key 64는 enabled/default `Command-Space` 상태다. 향후 테스트에서도 시스템 symbolic hotkey 도메인을 직접 수정하지 않는다.

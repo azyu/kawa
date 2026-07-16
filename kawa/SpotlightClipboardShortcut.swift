@@ -8,6 +8,9 @@ final class SpotlightClipboardShortcut {
     "spotlight-clipboard-shortcut-initialized"
 
   private let spotlightBundleIdentifier = "com.apple.Spotlight"
+  private let symbolicHotKeysDomain = "com.apple.symbolichotkeys"
+  private let symbolicHotKeysDefaultsKey = "AppleSymbolicHotKeys"
+  private let spotlightSymbolicHotKeyID = "64"
   private let activationTimeout: TimeInterval = 1.5
 
   private let activationPollInterval: TimeInterval = 0.025
@@ -15,6 +18,11 @@ final class SpotlightClipboardShortcut {
 
   private var openingSequence: UInt = 0
   private var isOpening = false
+
+  private struct SystemHotKey {
+    let keyCode: UInt16
+    let flags: CGEventFlags
+  }
 
   private init() {}
 
@@ -73,11 +81,55 @@ final class SpotlightClipboardShortcut {
       return
     }
 
-    postCommandShortcut(keyCode: UInt16(kVK_Space))
+    guard let spotlightHotKey = spotlightActivationHotKey else {
+      finishOpening(sequence: sequence)
+      showSpotlightShortcutUnavailableAlert(
+        messageText: "Spotlight keyboard shortcut is disabled"
+      )
+      return
+    }
+
+    postShortcut(spotlightHotKey)
     waitForSpotlightWindow(
       sequence: sequence,
       deadline: ProcessInfo.processInfo.systemUptime + activationTimeout
     )
+  }
+
+  private var spotlightActivationHotKey: SystemHotKey? {
+    guard
+      let domain = UserDefaults.standard.persistentDomain(
+        forName: symbolicHotKeysDomain
+      ),
+      let symbolicHotKeys =
+        domain[symbolicHotKeysDefaultsKey] as? [String: Any],
+      let spotlightHotKey =
+        symbolicHotKeys[spotlightSymbolicHotKeyID] as? [String: Any],
+      spotlightHotKey["enabled"] as? Bool == true,
+      let value = spotlightHotKey["value"] as? [String: Any],
+      let parameters = value["parameters"] as? [NSNumber],
+      parameters.count >= 3,
+      parameters[1].uint64Value <= UInt16.max
+    else {
+      return nil
+    }
+
+    return SystemHotKey(
+      keyCode: UInt16(parameters[1].uint64Value),
+      flags: CGEventFlags(rawValue: parameters[2].uint64Value)
+    )
+  }
+
+  private func showSpotlightShortcutUnavailableAlert(messageText: String) {
+    let alert = NSAlert()
+    alert.messageText = messageText
+    alert.informativeText =
+      "Check the Spotlight shortcut in System Settings > Keyboard > " +
+      "Keyboard Shortcuts > Spotlight."
+    alert.alertStyle = .warning
+    alert.addButton(withTitle: "OK")
+    NSApplication.shared.activate(ignoringOtherApps: true)
+    alert.runModal()
   }
 
   private var spotlightApplication: NSRunningApplication? {
@@ -118,6 +170,9 @@ final class SpotlightClipboardShortcut {
 
     guard ProcessInfo.processInfo.systemUptime < deadline else {
       finishOpening(sequence: sequence)
+      showSpotlightShortcutUnavailableAlert(
+        messageText: "Spotlight could not be opened"
+      )
       return
     }
 
@@ -129,7 +184,12 @@ final class SpotlightClipboardShortcut {
 
   private func showClipboardFilter(sequence: UInt) {
     guard isOpening, sequence == openingSequence else { return }
-    postCommandShortcut(keyCode: UInt16(kVK_ANSI_4))
+    postShortcut(
+      SystemHotKey(
+        keyCode: UInt16(kVK_ANSI_4),
+        flags: .maskCommand
+      )
+    )
     finishOpening(sequence: sequence)
   }
 
@@ -138,25 +198,25 @@ final class SpotlightClipboardShortcut {
     isOpening = false
   }
 
-  private func postCommandShortcut(keyCode: UInt16) {
+  private func postShortcut(_ hotKey: SystemHotKey) {
     guard let source = CGEventSource(stateID: .combinedSessionState) else { return }
     guard
       let keyDown = CGEvent(
         keyboardEventSource: source,
-        virtualKey: keyCode,
+        virtualKey: hotKey.keyCode,
         keyDown: true
       ),
       let keyUp = CGEvent(
         keyboardEventSource: source,
-        virtualKey: keyCode,
+        virtualKey: hotKey.keyCode,
         keyDown: false
       )
     else {
       return
     }
 
-    keyDown.flags = .maskCommand
-    keyUp.flags = .maskCommand
+    keyDown.flags = hotKey.flags
+    keyUp.flags = hotKey.flags
     keyDown.post(tap: .cghidEventTap)
     keyUp.post(tap: .cghidEventTap)
   }
