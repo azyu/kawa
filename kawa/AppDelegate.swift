@@ -10,6 +10,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     if PermanentStorage.modifierToggleEnabled || PermanentStorage.shiftSpaceToggleEnabled {
       ModifierToggleMonitor.shared.start()
     }
+    SpotlightClipboardShortcut.shared.start()
 
     if PermanentStorage.launchedForTheFirstTime {
       PermanentStorage.launchedForTheFirstTime = false

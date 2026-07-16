@@ -4,6 +4,7 @@ class PreferencesViewController: NSViewController {
   @IBOutlet weak var showNotificationCheckbox: NSButton!
   @IBOutlet weak var modifierToggleCheckbox: NSButton!
   @IBOutlet weak var shiftSpaceToggleCheckbox: NSButton!
+  @IBOutlet weak var spotlightClipboardShortcutView: MASShortcutView!
 
   override func viewDidLoad() {
     super.viewDidLoad()
@@ -11,6 +12,7 @@ class PreferencesViewController: NSViewController {
     showNotificationCheckbox.state = PermanentStorage.showsNotification.stateValue
     modifierToggleCheckbox.state = PermanentStorage.modifierToggleEnabled.stateValue
     shiftSpaceToggleCheckbox.state = PermanentStorage.shiftSpaceToggleEnabled.stateValue
+    configureSpotlightClipboardShortcut()
   }
 
   @IBAction func quitApp(_ sender: NSButton) {
@@ -32,6 +34,15 @@ class PreferencesViewController: NSViewController {
   @IBAction func toggleShiftSpaceToggle(_ sender: NSButton) {
     PermanentStorage.shiftSpaceToggleEnabled = sender.state.boolValue
     updateMonitorState()
+  }
+
+  private func configureSpotlightClipboardShortcut() {
+    spotlightClipboardShortcutView.associatedUserDefaultsKey =
+      SpotlightClipboardShortcut.defaultsKey
+    if #unavailable(macOS 26.0) {
+      spotlightClipboardShortcutView.isEnabled = false
+      spotlightClipboardShortcutView.toolTip = "Requires macOS 26 or later."
+    }
   }
 
   private func updateMonitorState() {

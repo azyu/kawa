@@ -181,6 +181,19 @@
                                                 <action selector="toggleShiftSpaceToggle:" target="8tD-vA-uhk" id="wXs-Jz-k8L"/>
                                             </connections>
                                         </button>
+                                        <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cHs-Lb-v26">
+                                            <rect key="frame" x="12" y="20" width="225" height="22"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                            <textFieldCell key="cell" lineBreakMode="clipping" title="Spotlight Clipboard History" id="cHs-Lc-v26">
+                                                <font key="font" metaFont="system"/>
+                                                <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                                <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                        <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cHs-Kv-v26" customClass="MASShortcutView">
+                                            <rect key="frame" x="245" y="22" width="151" height="19"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                        </customView>
                                     </subviews>
                                 </view>
                             </box>
@@ -201,6 +214,7 @@
                         <outlet property="modifierToggleCheckbox" destination="mTg-Kd-b2V" id="kLm-Nw-p3R"/>
                         <outlet property="shiftSpaceToggleCheckbox" destination="sSt-Kd-c3W" id="mNp-Rx-q4T"/>
                         <outlet property="showNotificationCheckbox" destination="Ix0-UJ-v3V" id="HxT-bb-QrP"/>
+                        <outlet property="spotlightClipboardShortcutView" destination="cHs-Kv-v26" id="cHs-Ou-v26"/>
                     </connections>
                 </viewController>
                 <customObject id="YAB-W8-ond" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
