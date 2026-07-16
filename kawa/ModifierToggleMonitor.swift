@@ -30,10 +30,7 @@ class ModifierToggleMonitor {
 
   func start() {
     guard eventTap == nil else { return }
-
-    if !CGPreflightListenEventAccess() {
-      CGRequestListenEventAccess()
-    }
+    guard PermissionManager.isGranted(.inputMonitoring) else { return }
 
     let eventMask = CGEventMask(1 << CGEventType.flagsChanged.rawValue)
 
@@ -75,7 +72,10 @@ class ModifierToggleMonitor {
   /// Safe to call repeatedly — each sub-component guards against double-start.
   func ensureShiftSpaceState() {
     let enabled = PermanentStorage.shiftSpaceToggleEnabled
-    if enabled {
+    let hasRequiredAccess =
+      PermissionManager.isGranted(.inputMonitoring) &&
+      PermissionManager.isGranted(.accessibility)
+    if enabled && hasRequiredAccess {
       warmSourceCache()
       startSpaceConsumeTap()
       startLocalKeyMonitor()
@@ -119,9 +119,7 @@ class ModifierToggleMonitor {
     guard PermanentStorage.shiftSpaceToggleEnabled else { return }
     guard spaceConsumeTap == nil else { return }
 
-    // Request Accessibility permission (shows system dialog if not granted)
-    let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary
-    guard AXIsProcessTrustedWithOptions(options) else { return }
+    guard PermissionManager.isGranted(.accessibility) else { return }
 
     let eventMask = CGEventMask(
       (1 << CGEventType.keyDown.rawValue)
