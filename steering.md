@@ -26,3 +26,31 @@
 - **Karabiner-Elements**: pure CGEvent tap 접근으로 키 소비 구현 (HID는 감지 전용, 소비는 CGEvent)
 - **CGEvent tap silent disable**: https://danielraffel.me/til/2026/02/19/cgevent-taps-and-code-signing-the-silent-disable-race/
 - **Karabiner CJKV 이슈**: https://github.com/tekezo/Karabiner-Elements/issues/1602
+
+## macOS Tahoe Spotlight Clipboard 전용 단축키 타당성 검토
+
+- **검토 환경**: macOS 26.5.2. Apple 공식 사용 경로는 Spotlight를 연 뒤 `Command-4`를 누르는 2단계뿐이다.
+- **공개 API**: macOS 26.5 SDK에서 Clipboard History를 열거나 조회하는 공개 API를 확인할 수 없었다. 앱이 Clipboard History 데이터를 직접 다루는 방식은 채택하지 않는다.
+- **앱 적용 가능성**: 기존 `MASShortcut` 전역 단축키 등록과 `CGEvent` 기반 키 이벤트 처리를 재사용하면 단일 단축키로 Spotlight 열기 → Clipboard 필터 전환을 자동화할 수 있다.
+- **권장 방식**: 고정 지연만 두지 말고 Spotlight 활성화 여부를 확인한 뒤 `Command-4`를 전송한다. Spotlight가 이미 열려 있을 때 `Command-Space`를 다시 보내 닫는 경우도 방지해야 한다.
+- **권한/호환성**: 합성 키 전송에는 Accessibility의 Post Event 권한 확인이 필요하다. 기능은 macOS 26 이상에서만 노출하고, Clipboard History 최초 사용 시 표시되는 Spotlight의 Enable 승인은 사용자가 직접 수행한다.
+- **비공개 경로 주의**: macOS 26.5.2의 Spotlight 번들은 `spotlight:` URL scheme을 등록하고 내부적으로 `com.apple.spotlight.zkw.pasteboard` 필터 식별자를 포함하지만, 둘 다 Clipboard 화면 직접 진입을 보장하는 공개 계약은 아니다. 직접 딥링크에 의존하지 않고 문서화된 `Command-4` UI 동작을 사용한다.
+- **상태**: 구현 전 타당성 검토만 완료. 실제 구현 시 Spotlight 미실행/실행 중/이미 표시 중, 사용자 지정 Spotlight 단축키, 권한 거부, 최초 Enable 화면을 수동 검증해야 한다.
+
+### 참고 자료
+
+- Apple Mac User Guide — Search your Clipboard history in Spotlight on Mac: https://support.apple.com/guide/mac-help/search-your-clipboard-history-mchl40d5b86b/mac
+- Apple Developer Documentation — NSPasteboard: https://developer.apple.com/documentation/appkit/nspasteboard
+- Apple Developer Documentation — CGPreflightPostEventAccess: https://developer.apple.com/documentation/coregraphics/cgpreflightposteventaccess()
+- Apple Developer Documentation — CGRequestPostEventAccess: https://developer.apple.com/documentation/coregraphics/cgrequestposteventaccess()
+
+## macOS Tahoe Spotlight Clipboard 전용 단축키 구현
+
+- **구현**: `SpotlightClipboardShortcut` 싱글턴을 추가하고 macOS 26 이상에서 `MASShortcutBinder`로 기본 `Control-Command-V`를 등록했다. Preferences의 단축키 레코더에서 변경하거나 지울 수 있다.
+- **기본값 저장**: `registerDefaultShortcuts`의 registration domain은 사용자가 단축키를 지워도 기본값이 다시 나타났다. `MASShortcut`을 secure archive로 최초 1회 영구 저장하고 별도 initialized 키를 두는 방식으로 교체했다. 삭제 후 `Empty keyboard shortcut` 표시와 전역 단축키 미동작을 확인했다.
+- **Spotlight 준비 감지**: `NSRunningApplication.isActive`와 activation notification은 Spotlight 창이 표시 중이어도 `false`/미발생이었다. `CGWindowListCopyWindowInfo`에서 `com.apple.Spotlight` 프로세스의 on-screen window를 25ms 간격으로 확인하고, 창 표시 50ms 후 `Command-4`를 전송하는 방식으로 교체했다.
+- **권한**: 실행 전에 `CGPreflightPostEventAccess`를 확인하고 없으면 `CGRequestPostEventAccess`만 호출한 뒤 중단한다. Spotlight의 Clipboard History 최초 Enable 화면은 자동 조작하지 않는다.
+- **UI**: Preferences 레이블을 `Spotlight Clipboard History`로 줄이고 225×22pt 영역을 배정했다. 시스템 폰트 실측 문자열 크기는 약 164×16pt다.
+- **기능 검증(macOS 26.5.2)**: 배포한 Release 앱에서 `Control-Command-V` 입력 후 Spotlight Clipboard 창(720×627)이 표시됐다. Spotlight가 열린 상태에서 재입력해도 창이 닫히지 않고 1개로 유지됐다. 단축키 삭제 시 Spotlight 창이 열리지 않았고, 앱 재시작 후 기본 archive가 keyCode 9 / modifierFlags 1310720(Control+Command)로 유지됨을 확인했다.
+- **빌드/배포**: `xcodebuild -scheme kawa -configuration Release clean build` 성공. Release 앱을 `/Applications/Kawa.app`에 배포하고 실행 및 Clipboard 단축키 smoke test 성공.
+- **기존 기능 회귀 제한**: 재서명된 Release 앱의 TCC 권한 재평가 때문에 합성 이벤트로 Left Shift+Space 및 Left Option+Left Shift 이벤트 탭 동작을 확인하지 못했다. 현재 입력소스는 테스트 후 `com.apple.keylayout.ABC`로 복원했다. 사용자 지정 입력소스 단축키는 저장된 설정이 없어 실행하지 못했다. 기존 코드 경로는 변경하지 않았다.
