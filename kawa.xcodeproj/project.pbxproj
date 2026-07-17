@@ -22,6 +22,9 @@
 		BB2D3E4F2F0B0000000B0001 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB2D3E4F2F0B0000000B0002 /* NotificationManager.swift */; };
 		BB2D3E4F2F0B0000000B0003 /* MASShortcut in Frameworks */ = {isa = PBXBuildFile; productRef = BB2D3E4F2F0B0000000B0004 /* MASShortcut */; };
 		DD3E4F502F0C0000000C0001 /* SpotlightClipboardShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD3E4F502F0C0000000C0002 /* SpotlightClipboardShortcut.swift */; };
+		EE4F50612F0D0000000D0001 /* PermissionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4F50612F0D0000000D0002 /* PermissionManager.swift */; };
+		EE4F50612F0D0000000D0003 /* PermissionWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4F50612F0D0000000D0004 /* PermissionWindowController.swift */; };
+		EE4F50612F0D0000000D0005 /* PermissionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4F50612F0D0000000D0006 /* PermissionViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,6 +45,9 @@
 		AA1B2C3D2F0A0000000A0002 /* ModifierToggleMonitor.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ModifierToggleMonitor.swift; sourceTree = "<group>"; };
 		BB2D3E4F2F0B0000000B0002 /* NotificationManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		DD3E4F502F0C0000000C0002 /* SpotlightClipboardShortcut.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SpotlightClipboardShortcut.swift; sourceTree = "<group>"; };
+		EE4F50612F0D0000000D0002 /* PermissionManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PermissionManager.swift; sourceTree = "<group>"; };
+		EE4F50612F0D0000000D0004 /* PermissionWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PermissionWindowController.swift; sourceTree = "<group>"; };
+		EE4F50612F0D0000000D0006 /* PermissionViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PermissionViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -85,6 +91,9 @@
 				AA1B2C3D2F0A0000000A0002 /* ModifierToggleMonitor.swift */,
 				BB2D3E4F2F0B0000000B0002 /* NotificationManager.swift */,
 				DD3E4F502F0C0000000C0002 /* SpotlightClipboardShortcut.swift */,
+				EE4F50612F0D0000000D0002 /* PermissionManager.swift */,
+				EE4F50612F0D0000000D0004 /* PermissionWindowController.swift */,
+				EE4F50612F0D0000000D0006 /* PermissionViewController.swift */,
 				CC4181671B6CB3CB007DA794 /* PreferencesViewController.swift */,
 				CC6D8ED11B654099005682C0 /* Images.xcassets */,
 				CC6D8ED31B654099005682C0 /* Main.storyboard */,
@@ -189,6 +198,9 @@
 				AA1B2C3D2F0A0000000A0001 /* ModifierToggleMonitor.swift in Sources */,
 				BB2D3E4F2F0B0000000B0001 /* NotificationManager.swift in Sources */,
 				DD3E4F502F0C0000000C0001 /* SpotlightClipboardShortcut.swift in Sources */,
+				EE4F50612F0D0000000D0001 /* PermissionManager.swift in Sources */,
+				EE4F50612F0D0000000D0003 /* PermissionWindowController.swift in Sources */,
+				EE4F50612F0D0000000D0005 /* PermissionViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -324,7 +336,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.4;
+				MARKETING_VERSION = 1.1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "net.noraesae.$(PRODUCT_NAME:rfc1034identifier)";
 				PRODUCT_NAME = Kawa;
 				SWIFT_OBJC_BRIDGING_HEADER = kawa/BridgingHeader.h;
@@ -344,7 +356,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.4;
+				MARKETING_VERSION = 1.1.5;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "net.noraesae.$(PRODUCT_NAME:rfc1034identifier)";
 				PRODUCT_NAME = Kawa;

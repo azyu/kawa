@@ -7,10 +7,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   var justLaunched: Bool = true
 
   func applicationDidFinishLaunching(_ aNotification: Notification) {
-    if PermanentStorage.modifierToggleEnabled || PermanentStorage.shiftSpaceToggleEnabled {
-      ModifierToggleMonitor.shared.start()
-    }
+    reconcilePermissionDependentFeatures()
     SpotlightClipboardShortcut.shared.start()
+
+    if PermissionManager.hasMissingRequiredPermission {
+      DispatchQueue.main.async {
+        PermissionWindowController.shared.showAndActivate()
+      }
+    }
 
     if PermanentStorage.launchedForTheFirstTime {
       PermanentStorage.launchedForTheFirstTime = false
@@ -18,7 +22,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   func applicationDidBecomeActive(_ notification: Notification) {
-    if !justLaunched || PermanentStorage.launchedForTheFirstTime {
+    PermissionWindowController.refreshVisibleWindow()
+    reconcilePermissionDependentFeatures()
+
+    if !PermissionWindowController.isVisible &&
+      (!justLaunched || PermanentStorage.launchedForTheFirstTime) {
       showPreferences()
     }
 
@@ -33,5 +41,21 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
   @IBAction func hidePreferences(_ sender: AnyObject?) {
     MainWindowController.shared.close()
+  }
+
+  private func reconcilePermissionDependentFeatures() {
+    let monitorEnabled =
+      PermanentStorage.modifierToggleEnabled ||
+      PermanentStorage.shiftSpaceToggleEnabled
+    guard
+      monitorEnabled,
+      PermissionManager.isGranted(.inputMonitoring)
+    else {
+      ModifierToggleMonitor.shared.stop()
+      return
+    }
+
+    ModifierToggleMonitor.shared.start()
+    ModifierToggleMonitor.shared.ensureShiftSpaceState()
   }
 }

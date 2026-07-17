@@ -63,3 +63,29 @@
 - **실패 안내**: Spotlight 단축키가 비활성화됐거나 설정을 해석할 수 없으면 System Settings 경로를 안내하는 alert를 표시한다. 설정된 키를 보냈지만 창이 timeout 내 열리지 않은 경우에도 alert를 표시한다.
 - **검증**: 복원된 기본 설정은 keyCode 49/Command이며, Release clean build와 `Control-Command-V` → Spotlight Clipboard 창 표시를 다시 확인했다. opener 코드에 `kVK_Space` 하드코딩이 남지 않았다.
 - **주의 — 반복 금지**: disabled 상태 자동 검증을 위해 `com.apple.symbolichotkeys` 도메인 전체를 임시 import하는 시도가 중단되면서 System Settings의 Spotlight 단축키 화면에 오류가 표시됐다. 사용자가 기본값 복원으로 복구했다. 이후 설정을 다시 쓰지 않고 read-only로 확인했으며, 현재 key 64는 enabled/default `Command-Space` 상태다. 향후 테스트에서도 시스템 symbolic hotkey 도메인을 직접 수정하지 않는다.
+
+## 권한 상태 확인 창
+
+- **구현**: `PermissionManager`에서 Input Monitoring을 `CGPreflightListenEventAccess()`, Accessibility를 `AXIsProcessTrusted()`로 확인한다. 앱 시작 시 둘 중 하나라도 누락되면 storyboard 기반 `Kawa Permissions` 창이 두 상태와 설정 이동 버튼을 표시한다.
+- **권한 요청 위치**: `ModifierToggleMonitor` 시작 과정의 자동 요청을 제거했다. 사용자가 권한 창의 버튼을 누를 때 네이티브 요청 API를 호출하고 해당 Privacy & Security 화면을 연다.
+- **기능 상태 조정**: Input Monitoring이 없으면 modifier 이벤트 탭을 시작하지 않는다. Accessibility까지 있어야 Shift+Space 소비 탭과 로컬 모니터를 시작한다. Spotlight의 `CGPreflightPostEventAccess()` 경계 검사는 유지했다.
+- **앱 활성화 처리**: System Settings에서 돌아오면 보이는 권한 창과 이벤트 모니터 상태를 갱신한다. 권한 창이 열려 있을 때 기존 환경설정 창이 함께 열리지 않도록 `applicationDidBecomeActive` 조건을 분리했다.
+- **UI 검증**: 별도 bundle identifier `net.noraesae.Kawa.PermissionTest`로 기존 TCC 설정을 건드리지 않고 두 권한의 `Not Granted` 표시와 레이아웃을 확인했다. 실제 Release 앱에서도 누락 창 표시, Input Monitoring 설정 화면 이동, 창 닫기, 누락 상태 재실행 시 재표시를 확인했다.
+- **빌드/배포**: Xcode 26.5 SDK에서 `xcodebuild -scheme kawa -configuration Release clean build`가 성공했다. `/Applications/Kawa.app`에 배포하고 프로세스 실행을 확인했다. 새 권한 UI의 storyboard notice는 없으며 기존 notice 3건은 남아 있다.
+- **검증 제한**: ad-hoc 재서명으로 Release 앱의 Input Monitoring과 Accessibility가 모두 재평가되어 승인 후 `Granted` 갱신, Left Option+Left Shift, Left Shift+Space, Spotlight 합성 이벤트는 실행하지 못했다. TCC를 자동 초기화하거나 시스템 설정을 자동 승인하지 않았다.
+
+### 참고 자료
+
+- Cotabby PermissionManager: https://github.com/FuJacob/cotabby/blob/main/Cotabby/Services/Permission/PermissionManager.swift
+- Karabiner-Elements InputMonitoringAlertView: https://github.com/pqrs-org/Karabiner-Elements/blob/main/src/apps/EventViewer/src/View/InputMonitoringAlertView.swift
+- PermissionFlow InputMonitoringPermissionStatusProvider: https://github.com/jaywcjlove/PermissionFlow/blob/main/Sources/PermissionFlowInputMonitoringStatus/InputMonitoringPermissionStatusProvider.swift
+- Ensemble Permission: https://github.com/saagarjha/Ensemble/blob/main/macOS/Permission.swift
+
+## 1.1.5 릴리스 빌드 준비
+
+- **변경 범위**: 이전 릴리스 커밋과 같은 방식으로 Debug/Release `MARKETING_VERSION`만 `1.1.4`에서 `1.1.5`로 갱신했다. 기능 코드는 수정하지 않았다.
+- **빌드**: 전역 `xcode-select`가 Command Line Tools를 가리켜 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`를 명시했다. Xcode 26.5 SDK의 `xcodebuild -scheme kawa -configuration Release clean build`가 성공했다. 빌드 경고는 변경하지 않은 기존 API deprecation 2건과 AppIntents 미사용 메타데이터 1건이다.
+- **산출물 검증**: Release 앱은 `CFBundleShortVersionString=1.1.5`, `CFBundleVersion=1`, bundle identifier `net.noraesae.Kawa`, arm64로 생성됐다. `codesign --verify --deep --strict`와 ZIP 무결성 검사가 통과했다. `/tmp/Kawa-1.1.5.zip`의 SHA-256은 `fd8a097e50dfe04e2c94ece5a269cae4358b6a735d4b88ff8b805127b9fcddfe`다.
+- **배포/실행**: 기존 `/Applications/Kawa.app` 1.1.4를 확인한 뒤 1.1.5 Release 앱으로 교체했다. 설치본의 버전과 서명을 다시 확인했고 프로세스 실행 및 Preferences 창 표시를 확인했다.
+- **권한 창 검증**: 재서명된 설치본에 대해 TCC 로그에서 Input Monitoring과 Accessibility가 모두 `authValue=0`으로 거부됐고 Kawa의 CGEvent tap은 생성되지 않았다. 재실행 시 `Kawa Permissions` 창이 나타나 두 항목을 `Not Granted`로 표시했다. Close로 닫은 뒤 다른 앱에서 Kawa를 재활성화하면 같은 실행 중 권한 창을 강제로 다시 열지 않고 Preferences를 표시했다.
+- **스모크 테스트 제한**: Shift+Space 합성 이벤트는 입력소스를 전환하지 않았으며 이는 Input Monitoring/Accessibility 거부와 일치한다. 사용자 지정 입력소스 단축키가 저장돼 있지 않고 일본어 입력소스가 설치돼 있지 않아 custom shortcut과 Left Option+Left Shift는 실행하지 못했다. Accessibility가 거부된 상태라 Spotlight Clipboard History도 실행하지 않았다. TCC 초기화·자동 승인·시스템 symbolic hotkey 변경은 하지 않았다.

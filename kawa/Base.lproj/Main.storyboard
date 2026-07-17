@@ -108,6 +108,160 @@
             </objects>
             <point key="canvasLocation" x="60" y="104"/>
         </scene>
+        <!--Permission Window Controller-->
+        <scene sceneID="perm-window-scene">
+            <objects>
+                <windowController storyboardIdentifier="PermissionWindow" id="perm-window-controller" customClass="PermissionWindowController" customModule="Kawa" customModuleProvider="target" sceneMemberID="viewController">
+                    <window key="window" title="Kawa Permissions" releasedWhenClosed="NO" animationBehavior="default" id="perm-window">
+                        <windowStyleMask key="styleMask" titled="YES" closable="YES"/>
+                        <rect key="contentRect" x="180" y="220" width="500" height="250"/>
+                        <rect key="screenRect" x="0.0" y="0.0" width="1280" height="777"/>
+                    </window>
+                    <connections>
+                        <segue destination="perm-view-controller" kind="relationship" relationship="window.shadowedContentViewController" id="perm-window-content"/>
+                    </connections>
+                </windowController>
+                <customObject id="perm-window-responder" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-550" y="104"/>
+        </scene>
+        <!--Permission View Controller-->
+        <scene sceneID="perm-view-scene">
+            <objects>
+                <viewController id="perm-view-controller" customClass="PermissionViewController" customModule="Kawa" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="perm-view">
+                        <rect key="frame" x="0.0" y="0.0" width="500" height="250"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="perm-heading">
+                                <rect key="frame" x="28" y="205" width="444" height="19"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Kawa needs these permissions for keyboard shortcuts." id="perm-heading-cell">
+                                    <font key="font" metaFont="systemBold" size="15"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <box fixedFrame="YES" title="" translatesAutoresizingMaskIntoConstraints="NO" id="perm-input-box">
+                                <rect key="frame" x="25" y="121" width="450" height="70"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                <view key="contentView" id="perm-input-content">
+                                    <rect key="frame" x="3" y="3" width="444" height="64"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                    <subviews>
+                                        <textField fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="perm-input-title">
+                                            <rect key="frame" x="12" y="37" width="190" height="16"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                            <textFieldCell key="cell" lineBreakMode="clipping" title="Input Monitoring" id="perm-input-title-cell">
+                                                <font key="font" metaFont="systemBold"/>
+                                                <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                                <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                        <textField fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="perm-input-purpose">
+                                            <rect key="frame" x="12" y="14" width="260" height="14"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                            <textFieldCell key="cell" lineBreakMode="clipping" title="Detects global modifier-key shortcuts." id="perm-input-purpose-cell">
+                                                <font key="font" metaFont="smallSystem"/>
+                                                <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                                <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                        <textField fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="perm-input-status">
+                                            <rect key="frame" x="280" y="25" width="92" height="16"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                            <textFieldCell key="cell" alignment="right" title="Not Granted" id="perm-input-status-cell">
+                                                <font key="font" metaFont="systemBold"/>
+                                                <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                                <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                        <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="perm-input-button">
+                                            <rect key="frame" x="376" y="17" width="58" height="32"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                            <buttonCell key="cell" type="push" title="Open" bezelStyle="rounded" alignment="center" borderStyle="border" inset="2" id="perm-input-button-cell">
+                                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                            </buttonCell>
+                                            <connections>
+                                                <action selector="requestInputMonitoring:" target="perm-view-controller" id="perm-input-action"/>
+                                            </connections>
+                                        </button>
+                                    </subviews>
+                                </view>
+                            </box>
+                            <box fixedFrame="YES" title="" translatesAutoresizingMaskIntoConstraints="NO" id="perm-access-box">
+                                <rect key="frame" x="25" y="47" width="450" height="70"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                <view key="contentView" id="perm-access-content">
+                                    <rect key="frame" x="3" y="3" width="444" height="64"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                    <subviews>
+                                        <textField fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="perm-access-title">
+                                            <rect key="frame" x="12" y="37" width="190" height="16"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                            <textFieldCell key="cell" lineBreakMode="clipping" title="Accessibility" id="perm-access-title-cell">
+                                                <font key="font" metaFont="systemBold"/>
+                                                <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                                <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                        <textField fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="perm-access-purpose">
+                                            <rect key="frame" x="12" y="14" width="260" height="14"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                            <textFieldCell key="cell" lineBreakMode="clipping" title="Enables Shift+Space and Spotlight shortcuts." id="perm-access-purpose-cell">
+                                                <font key="font" metaFont="smallSystem"/>
+                                                <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                                <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                        <textField fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="perm-access-status">
+                                            <rect key="frame" x="280" y="25" width="92" height="16"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                            <textFieldCell key="cell" alignment="right" title="Not Granted" id="perm-access-status-cell">
+                                                <font key="font" metaFont="systemBold"/>
+                                                <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                                <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                        <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="perm-access-button">
+                                            <rect key="frame" x="376" y="17" width="58" height="32"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                            <buttonCell key="cell" type="push" title="Open" bezelStyle="rounded" alignment="center" borderStyle="border" inset="2" id="perm-access-button-cell">
+                                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                            </buttonCell>
+                                            <connections>
+                                                <action selector="requestAccessibility:" target="perm-view-controller" id="perm-access-action"/>
+                                            </connections>
+                                        </button>
+                                    </subviews>
+                                </view>
+                            </box>
+                            <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="perm-close-button">
+                                <rect key="frame" x="413" y="9" width="62" height="32"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
+                                <buttonCell key="cell" type="push" title="Close" bezelStyle="rounded" alignment="center" borderStyle="border" inset="2" id="perm-close-button-cell">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="closeWindow:" target="perm-view-controller" id="perm-close-action"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                    </view>
+                    <connections>
+                        <outlet property="accessibilityButton" destination="perm-access-button" id="perm-access-button-outlet"/>
+                        <outlet property="accessibilityStatusLabel" destination="perm-access-status" id="perm-access-status-outlet"/>
+                        <outlet property="inputMonitoringButton" destination="perm-input-button" id="perm-input-button-outlet"/>
+                        <outlet property="inputMonitoringStatusLabel" destination="perm-input-status" id="perm-input-status-outlet"/>
+                    </connections>
+                </viewController>
+                <customObject id="perm-view-responder" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-550" y="420"/>
+        </scene>
         <!--Tab View Controller-->
         <scene sceneID="5ir-jp-5yI">
             <objects>
